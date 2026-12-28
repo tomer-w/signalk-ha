@@ -33,6 +33,12 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
     for path, timestamp in coordinator.last_update_by_path.items():
         updates[path] = dt_util.as_utc(timestamp).isoformat() if timestamp else None
 
+    # Compared with the receive times above, these reveal missing timestamps and clock drift.
+    fixes = {
+        path: dt_util.as_utc(timestamp).isoformat()
+        for path, timestamp in coordinator.last_fix_by_path.items()
+    }
+
     last_refresh = discovery.last_refresh
     last_refresh_iso = dt_util.as_utc(last_refresh).isoformat() if last_refresh else None
 
@@ -86,4 +92,5 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
             for conflict in discovery.conflicts
         ],
         "last_update_by_path": updates,
+        "last_fix_by_path": fixes,
     }
